@@ -6,6 +6,28 @@ Real-time breakdancing biomechanical analysis and visualisation engine powered b
 python main.py
 ```
 
+## The Pitch: Biomechanics over Heuristics
+
+Traditional dance analysis relies on subjective judging or heavy, non-deterministic AI models that "guess" states. EDGE takes a different path: **Deterministic Biomechanical Analysis**. 
+
+By treating the dancer as a kinematic chain and using the human spine as a biological invariant (a "meter stick"), EDGE provides uncheatable, physics-based scoring. It’s not about what the move *looks* like; it’s about the **Geometry of the Dance**.
+
+## How it Works (The "Actual Math")
+
+### 1. The Biomechanical Backbone
+Instead of running jittery live inference, EDGE consumes high-fidelity, human-corrected COCO keypoints from the BRACE dataset. This ensures that our "Source of Truth" is stable, allowing the engine to focus 100% of compute on physics:
+- **Spine-Normalization:** All pixel coordinates are normalized by the dancer's spine length. This makes the engine **Camera Agnostic** — velocity is measured in "spine-lengths per second," not pixels.
+- **Center of Mass (CoM):** Calculated as the centroid of the torso (shoulders + hips), providing a stable anchor for balance analysis.
+
+### 2. Friction Engine V2
+Three independent, orthogonal accumulators drive the scoring:
+- **EXEC (Body Execution):** Penalises "wobble" (sub-freeze velocity drift) and "crashes" (3× velocity spikes off-trailing-mean) using classical mechanics.
+- **SYNC (Soul Musicality):** Cross-references CoM velocity spikes against a **Librosa Beat Grid**. A "Perfect Hit" is defined as a velocity spike or freeze within a 45ms window of a drum transient.
+- **VARIETY (Mind Vocabulary):** Tracks unique state transitions across the sequence lifetime.
+
+### 3. Cyberpunk HUD Rendering
+EDGE uses a zero-copy **Skia/OpenCV pipeline**. The HUD isn't just an overlay; it's an analytical layer physically bound to the dancer's skeleton with glow effects, analytical line weights, and real-time event dispatching.
+
 ## Overview
 
 EDGE processes breakdancing videos through a zero-copy Skia/OpenCV pipeline, producing frame-by-frame composites with skeleton wireframes, vocabulary state labels, friction scoring, and audio-reactive visual effects. Designed for sports analytics, performance review, and broadcast augmentation.

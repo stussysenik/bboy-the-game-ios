@@ -38,7 +38,7 @@ sys.path.insert(0, '$SCRIPT_DIR')
 from config.settings import EDGESettings, ScoringSettings, COCO_SHOULDER_L
 from config.colors import ELECTRIC_GREEN, NEON_CRIMSON, VIVID_CYAN
 from src.engine.audio import extract_audio_envelope, AudioEnvelope
-from src.engine.spatial import PoseState, detect_motion_contours, compute_center_of_mass
+from src.engine.spatial import PoseState, compute_center_of_mass, compute_velocity_spine_norm
 from src.engine.ingestion import open_video, generate_mock_video
 from src.engine.scoring import FrictionScores, evaluate_exec, evaluate_sync, evaluate_variety
 from src.engine.vocabulary import VocabularyState, load_segments, build_state_map, get_state

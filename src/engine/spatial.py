@@ -21,63 +21,45 @@ class PoseState:
     history_max_len: int = 20
 
 
-def compute_center_of_mass(contour: np.ndarray, frame_width: int, frame_height: int) -> Tuple[int, int]:
-    M = cv2.moments(contour)
-    if M["m00"] == 0:
-        return (frame_width // 2, frame_height // 2)
-    return (int(M["m10"] / M["m00"]), int(M["m01"] / M["m00"]))
+def compute_center_of_mass(kps: np.ndarray) -> Tuple[float, float]:
+    """Compute Center of Mass (CoM) from COCO torso keypoints."""
+    # Torso indices: L Shoulder, R Shoulder, L Hip, R Hip
+    torso_idx = [5, 6, 11, 12]
+    pts = kps[torso_idx, :2]
+    valid = np.all(pts > 0, axis=1)
+    if not np.any(valid):
+        return (0.0, 0.0)
+    com = np.mean(pts[valid], axis=0)
+    return (float(com[0]), float(com[1]))
 
 
-def compute_velocity_scalar(
-    contour: np.ndarray, frame_width: int, frame_height: int
+def compute_velocity_spine_norm(
+    current_com: Tuple[float, float],
+    prev_com: Optional[Tuple[float, float]],
+    spine_len: float,
+    dt: float
 ) -> float:
-    area = cv2.contourArea(contour)
-    coverage = area / (frame_width * frame_height)
-    return coverage * 500.0
-
-
-def detect_motion_contours(
-    gray: np.ndarray, prev_gray: Optional[np.ndarray], threshold: int = 20
-) -> Tuple[List[np.ndarray], np.ndarray]:
-    if prev_gray is None:
-        return [], gray
-
-    delta = cv2.absdiff(gray, prev_gray)
-    _, thresh = cv2.threshold(delta, threshold, 255, cv2.THRESH_BINARY)
-    contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    return contours, thresh
+    """Compute velocity normalized by spine length (biological invariant)."""
+    if prev_com is None or spine_len <= 0 or dt <= 0:
+        return 0.0
+    
+    dx = current_com[0] - prev_com[0]
+    dy = current_com[1] - prev_com[1]
+    dist = np.sqrt(dx**2 + dy**2)
+    
+    # Velocity in spine-lengths per second
+    return (dist / spine_len) / dt
 
 
 def push_limb_history(
     history: List[List[int]], point: List[int], max_len: int = 20
 ) -> List[List[int]]:
+    if point[0] <= 0 or point[1] <= 0:
+        return history
     history.append(point)
     if len(history) > max_len:
         history = history[-max_len:]
     return history
-
-
-def simulate_limb_offset(
-    com: Tuple[int, int], amplitude: float = 80.0, frequency: float = 5.0
-) -> Tuple[List[int], List[int], List[int], List[int]]:
-    t = time.time()
-    wrist_r = [
-        com[0] + int(np.sin(t * frequency) * amplitude),
-        com[1] + int(np.cos(t * frequency) * amplitude * 0.5),
-    ]
-    wrist_l = [
-        com[0] + int(np.sin(t * frequency + np.pi) * amplitude),
-        com[1] + int(np.cos(t * frequency + np.pi) * amplitude * 0.5),
-    ]
-    ankle_r = [
-        com[0] + int(np.sin(t * frequency * 0.7) * amplitude * 0.6),
-        com[1] + int(np.cos(t * frequency * 0.7) * amplitude * 1.2 + amplitude * 0.8),
-    ]
-    ankle_l = [
-        com[0] + int(np.sin(t * frequency * 0.7 + np.pi) * amplitude * 0.6),
-        com[1] + int(np.cos(t * frequency * 0.7 + np.pi) * amplitude * 1.2 + amplitude * 0.8),
-    ]
-    return wrist_r, wrist_l, ankle_r, ankle_l
 
 
 def normalize_scale(value: float, scale_factor: float) -> float:

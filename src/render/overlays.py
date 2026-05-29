@@ -113,15 +113,34 @@ def draw_balance_axis(
     canvas = edge.canvas
 
     color = ELECTRIC_GREEN if is_frozen else ALERT_AMBER
+    glow_color = skia.Color4f(color.fR, color.fG, color.fB, 0.4)
+    
+    # Glow Paint
+    glow_paint = skia.Paint(
+        Color=glow_color,
+        StrokeWidth=edge.line_weight_base * 3.0,
+        Style=skia.Paint.kStroke_Style,
+        AntiAlias=True,
+    )
+    glow_paint.setImageFilter(skia.ImageFilters.Blur(3.0, 3.0))
+
     axis_paint = skia.Paint(
         Color=color,
-        StrokeWidth=edge.line_weight_base * 1.5,
+        StrokeWidth=edge.line_weight_base * 1.0,
         Style=skia.Paint.kStroke_Style,
         AntiAlias=True,
     )
 
-    bottom_y = edge.height - int(edge.height * 0.1)
+    # Calculate bottom_y relative to sacred zone to match floor plane
+    sacred_margin_y = int(edge.height * (1.0 - 0.60) / 2) 
+    bottom_y = edge.height - sacred_margin_y
+    
+    # Draw glow then sharp line
+    canvas.drawLine(com_x, com_y, com_x, bottom_y, glow_paint)
     canvas.drawLine(com_x, com_y, com_x, bottom_y, axis_paint)
+    
+    # Base "anchor" circle
+    canvas.drawCircle(com_x, bottom_y, 4, axis_paint)
 
 
 def draw_limb_trails(
@@ -137,14 +156,15 @@ def draw_limb_trails(
     for pt in limb_history[1:]:
         path.lineTo(pt[0], pt[1])
 
+    # Subtile transparent trail with slight blur
     trail_paint = skia.Paint(
-        Color=VIVID_CYAN,
+        Color=skia.Color4f(VIVID_CYAN.fR, VIVID_CYAN.fG, VIVID_CYAN.fB, 0.5),
         Style=skia.Paint.kStroke_Style,
-        StrokeWidth=edge.line_weight_base * 2.0,
+        StrokeWidth=edge.line_weight_base * 1.5,
         StrokeCap=skia.Paint.kRound_Cap,
         AntiAlias=True,
     )
-    trail_paint.setImageFilter(skia.ImageFilters.Blur(4.0, 4.0))
+    trail_paint.setImageFilter(skia.ImageFilters.Blur(2.0, 2.0))
 
     canvas.drawPath(path, trail_paint)
 
@@ -262,7 +282,17 @@ def draw_coco_skeleton(
     color: skia.Color4f = VIVID_CYAN,
 ) -> None:
     canvas = edge.canvas
-    lw = max(1.0, edge.line_weight_base * 0.7)
+    lw = max(1.0, edge.line_weight_base * 0.6)
+
+    # Skeleton Glow
+    glow_paint = skia.Paint(
+        Color=skia.Color4f(color.fR, color.fG, color.fB, 0.4),
+        StrokeWidth=lw * 2.5,
+        Style=skia.Paint.kStroke_Style,
+        StrokeCap=skia.Paint.kRound_Cap,
+        AntiAlias=True,
+    )
+    glow_paint.setImageFilter(skia.ImageFilters.Blur(2.0, 2.0))
 
     bone_paint = skia.Paint(
         Color=color,
@@ -271,14 +301,16 @@ def draw_coco_skeleton(
         StrokeCap=skia.Paint.kRound_Cap,
         AntiAlias=True,
     )
-    joint_paint = skia.Paint(Color=color, Style=skia.Paint.kFill_Style, AntiAlias=True)
-    joint_r = lw * 1.8
+    
+    joint_paint = skia.Paint(Color=TEXT_WHITE, Style=skia.Paint.kFill_Style, AntiAlias=True)
+    joint_r = lw * 1.5
 
     for a, b in edges:
         x1, y1 = keypoints_2d[a]
         x2, y2 = keypoints_2d[b]
         if x1 <= 0 or y1 <= 0 or x2 <= 0 or y2 <= 0:
             continue
+        canvas.drawLine(x1, y1, x2, y2, glow_paint)
         canvas.drawLine(x1, y1, x2, y2, bone_paint)
 
     for x, y in keypoints_2d:

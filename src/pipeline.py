@@ -19,11 +19,9 @@ from src.engine.ingestion import open_video, read_frame, release_video, VideoStr
 from src.engine.audio import extract_audio_envelope, AudioEnvelope
 from src.engine.spatial import (
     PoseState,
-    detect_motion_contours,
     compute_center_of_mass,
-    compute_velocity_scalar,
+    compute_velocity_spine_norm,
     push_limb_history,
-    simulate_limb_offset,
     compute_spine_length,
     compute_com_spine_norm,
 )
@@ -193,21 +191,28 @@ class EDGEPipeline:
                 brace_has_data = True
                 box_draw = list(bf.box)
 
+                # Use actual biomechanics
+                current_com = compute_center_of_mass(bf.keypoints)
+                self.pose.center_of_mass = (int(current_com[0]), int(current_com[1]))
+                
                 if bf.spine_length > 0:
-                    self.pose.velocity = float(np.linalg.norm(
-                        np.array(bf.com) - self._prev_brace_com
-                    )) if self._prev_brace_com is not None else 0.0
-                    self.pose.velocity = self.pose.velocity / bf.spine_length
+                    self.pose.velocity = compute_velocity_spine_norm(
+                        current_com,
+                        self._prev_brace_com,
+                        bf.spine_length,
+                        self.dt
+                    )
                 else:
-                    self.pose.velocity = float(np.linalg.norm(
-                        np.array(bf.com) - self._prev_brace_com
-                    )) if self._prev_brace_com is not None else 0.0
+                    self.pose.velocity = 0.0
 
-                self._prev_brace_com = np.array(bf.com)
-                self.pose.center_of_mass = (int(bf.com[0]), int(bf.com[1]))
-
-                wrist_r = [int(bf.keypoints[9][0]), int(bf.keypoints[9][1])]
-                ankle_r = [int(bf.keypoints[15][0]), int(bf.keypoints[15][1])]
+                self._prev_brace_com = current_com
+                
+                # Real limb tracking from keypoints
+                wrist_r = [int(bf.keypoints[10][0]), int(bf.keypoints[10][1])] # R Wrist
+                ankle_r = [int(bf.keypoints[16][0]), int(bf.keypoints[16][1])] # R Ankle
+                wrist_l = [int(bf.keypoints[9][0]), int(bf.keypoints[9][1])]  # L Wrist
+                ankle_l = [int(bf.keypoints[15][0]), int(bf.keypoints[15][1])] # L Ankle
+                
                 self.pose.limb_history_wrist = push_limb_history(
                     self.pose.limb_history_wrist, wrist_r, self.pose.history_max_len
                 )
@@ -278,28 +283,11 @@ class EDGEPipeline:
                                 break
 
         if not brace_has_data and not self._transition_active:
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            contours, _ = detect_motion_contours(gray, self.prev_gray, threshold=20)
-            self.prev_gray = gray
-
-            if contours:
-                largest = max(contours, key=cv2.contourArea)
-                self.pose.center_of_mass = compute_center_of_mass(
-                    largest, self.video.width, self.video.height
-                )
-                self.pose.velocity = compute_velocity_scalar(
-                    largest, self.video.width, self.video.height
-                )
-            else:
-                self.pose.velocity *= 0.9
-
-            wrist_r, _, ankle_r, _ = simulate_limb_offset(self.pose.center_of_mass)
-            self.pose.limb_history_wrist = push_limb_history(
-                self.pose.limb_history_wrist, wrist_r, self.pose.history_max_len
-            )
-            self.pose.limb_history_ankle = push_limb_history(
-                self.pose.limb_history_ankle, ankle_r, self.pose.history_max_len
-            )
+            # Fallback for non-BRACE videos: simple center-screen CoM and zero velocity
+            # In a production scenario, this might invoke a real-time pose estimator.
+            self.pose.center_of_mass = (self.video.width // 2, self.video.height // 2)
+            self.pose.velocity = 0.0
+            self.prev_gray = None # detect_motion_contours removed
 
         if not self._transition_active:
             exec_penalty, velocity, wobble_frames = evaluate_exec(
