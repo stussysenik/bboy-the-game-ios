@@ -20,7 +20,8 @@ import duckdb
 _EMPTY_VIEW = (
     "CREATE VIEW keypoints AS SELECT "
     "NULL::VARCHAR AS year, NULL::VARCHAR AS video_id, NULL::VARCHAR AS segment, "
-    "NULL::BIGINT AS frame, NULL AS keypoints, NULL AS box WHERE false"
+    "NULL::VARCHAR AS move, NULL::BIGINT AS frame, NULL AS keypoints, NULL AS box "
+    "WHERE false"
 )
 
 

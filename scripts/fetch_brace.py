@@ -36,12 +36,25 @@ KEYPOINTS_URL = (
 )
 
 
+def _flatten(keypoints: list | None) -> list[float] | None:
+    """COCO-17 [[x,y,score], ...] -> flat [x,y,score, ...] (length 51)."""
+    if keypoints is None:
+        return None
+    return [float(v) for joint in keypoints for v in joint]
+
+
 def _records_from_json(path: str, raw: bytes) -> list[dict]:
-    """One BRACE segment JSON -> flat rows. Path encodes year/video/segment."""
+    """One BRACE segment JSON -> flat rows. Path encodes year/video/segment.
+
+    BRACE quirks (verified against the v1.0 release): segment files are named
+    `<video>_<start>-<end>_<move>.json.json` (double extension), and each frame is
+    keyed by the image path `<video>/img-XXXXXX.png` rather than a bare integer.
+    """
     parts = Path(path).parts
     year = parts[-3] if len(parts) >= 3 else ""
     video_id = parts[-2] if len(parts) >= 2 else ""
-    segment = Path(path).stem
+    segment = Path(path).name.split(".json")[0]  # strip the doubled .json.json
+    move = segment.rsplit("_", 1)[-1]  # toprock | footwork | powermove
     data = json.loads(raw)
     rows = []
     for frame_id, payload in data.items():
@@ -50,9 +63,13 @@ def _records_from_json(path: str, raw: bytes) -> list[dict]:
                 "year": year,
                 "video_id": video_id,
                 "segment": segment,
-                "frame": int(frame_id),
-                # COCO-17 -> flat [x,y] list; box kept for optional viz overlay.
-                "keypoints": payload.get("keypoints"),
+                "move": move,
+                # key is "<video>/img-005698.png" -> integer frame index 5698.
+                "frame": int(Path(frame_id).stem.rsplit("-", 1)[-1]),
+                # COCO-17 flattened row-major to a dense length-51 [x,y,score,...]
+                # list (reshape(-1, 17, 3) to recover); flat = clean parquet round-trip
+                # and fast bulk ops vs. ragged object arrays. box is (x,y,w,h,score).
+                "keypoints": _flatten(payload.get("keypoints")),
                 "box": payload.get("box"),
             }
         )

@@ -44,10 +44,14 @@ on molab and toggle the Blackwell GPU when a phase needs it.
   *Done when:* `import breaking_lab` works and `keypoint_db` returns a green
   (empty) `keypoints` view before any fetch.
 
-- **Phase 1 — Data live**
-  `make fetch` → real BRACE parquet. Hero stats + a year/video filter in the
-  notebook driven by DuckDB counts off `keypoint_db`.
-  *Done when:* the dashboard shows real frame/video/year numbers from SQL.
+- **Phase 1 — Data live** ✅
+  `make fetch` → real BRACE parquet (334,020 frames · 81 videos · 6 years ·
+  toprock/footwork/powermove). Hero stats + a reactive **year × move** filter in the
+  notebook, all driven by DuckDB counts off `keypoint_db`.
+  *Done when:* the dashboard shows real frame/video/year numbers from SQL. ✅
+  *Schema:* `year, video_id, segment, move, frame, keypoints, box`. Keypoints are
+  stored **flat (51 = 17×3 `[x,y,score]`)** — `reshape(-1, 17, 3)` to recover,
+  `[..., :2]` to drop the (always-1.0) detector score.
 
 - **Phase 2 — HUD baseline**
   Render the COCO-17 skeleton over a selected frame/segment (altair/SVG) from

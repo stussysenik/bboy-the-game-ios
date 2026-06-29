@@ -59,7 +59,7 @@ def load_keypoints(parquet_dir: str | Path) -> pd.DataFrame:
     yet, so the dashboard boots green before `make fetch` has ever run.
     """
     parquet_dir = Path(parquet_dir)
-    cols = ["year", "video_id", "segment", "frame", "keypoints"]
+    cols = ["year", "video_id", "segment", "move", "frame", "keypoints", "box"]
     if not parquet_dir.exists():
         return pd.DataFrame(columns=cols)
     shards = sorted(parquet_dir.glob("*.parquet"))
