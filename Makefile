@@ -7,8 +7,11 @@ help: ## show this help
 boot: ## first-time / refresh: install the lightweight daily env
 	uv sync
 
-dev: ## ☀️  EVERYDAY: edit the notebook locally with live reload (Claude Code edits the .py)
+dev: ## edit the notebook locally with live reload (no agent pairing)
 	uv run marimo edit notebook.py --watch
+
+pair: ## ☀️  EVERYDAY: open the GUI with the MCP server on so the agent pairs live
+	uv run marimo edit notebook.py --mcp --no-token -p 2718
 
 dash: ## serve the notebook as a read-only data dashboard
 	uv run marimo run notebook.py
@@ -22,4 +25,4 @@ ml: ## add the heavy ML deps (torch) — for training locally or before pushing 
 video: ## add yt-dlp (only if you ever need raw BRACE video for pixel overlays)
 	uv sync --extra video
 
-.PHONY: help boot dev dash fetch ml video
+.PHONY: help boot dev pair dash fetch ml video

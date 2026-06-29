@@ -1,0 +1,7 @@
+# breaking-lab marimo config — committed so the editor behaves the same on the
+# M1 and on molab. Git is the source of truth, including how the notebook runs.
+
+[mcp]
+# The in-GUI assistant (ask mode) pulls version-correct docs/examples from these
+# built-in MCP servers, so you can work entirely inside the marimo GUI.
+presets = ["marimo", "context7"]

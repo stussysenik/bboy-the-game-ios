@@ -6,9 +6,10 @@ requires-python = ">=3.11"
 
 # Daily-boot deps: lightweight so `uv sync` + dashboard launch stays fast on the M1.
 dependencies = [
-    "marimo>=0.20",
+    "marimo[mcp]>=0.23",  # [mcp] = `marimo edit --mcp` server for agent pairing
     "pandas>=2.2",
     "pyarrow>=16",   # parquet — compact BRACE keypoints that ride inside git
+    "duckdb>=1.1",   # SQL read-lens over the parquet shards — fast experiment slicing
     "numpy>=1.26",
     "altair>=5",     # marimo's first-class charting
     "requests>=2.32",

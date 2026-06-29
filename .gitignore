@@ -17,8 +17,12 @@ checkpoints/
 *.pt
 *.safetensors
 
+# Derived GA/HUD feature caches: regenerable from keypoints -> not in git.
+data/features/*.parquet
+
 # --- KEEP in git (the whole point — data rides with the repo) ---
-# data/keypoints/*.parquet  <- intentionally tracked, do not ignore
+# data/keypoints/*.parquet     <- intentionally tracked, do not ignore
+# data/experiments/runs.jsonl  <- the iteration loop; intentionally tracked
 
 # --- marimo / editor noise ---
 .marimo.toml
