@@ -1,0 +1,361 @@
+<title>Proposal — Objective Technical Scoring for Breaking · Brisbane 2032</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --paper: #fdfcf8;
+    --ground: #eceae3;
+    --ink: #1c1c1a;
+    --ink-soft: #4c4a44;
+    --ink-faint: #8a877e;
+    --rule: #d8d5cc;
+    --navy: #1e3a5f;
+    --navy-soft: #eef2f7;
+  }
+  /* Committed light theme: this is a paper document. */
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 16.5px;
+    line-height: 1.62;
+    padding: 2.5rem 1rem 4rem;
+  }
+  .doc {
+    max-width: 47rem;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: clamp(2rem, 6vw, 4.5rem) clamp(1.4rem, 6vw, 4.5rem) 3.5rem;
+    box-shadow: 0 1px 3px rgba(30, 30, 25, 0.12), 0 12px 40px rgba(30, 30, 25, 0.08);
+  }
+  .meta {
+    font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 2px solid var(--navy);
+  }
+  .meta .status { color: var(--navy); font-weight: 600; }
+  h1 {
+    font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+    line-height: 1.15;
+    font-weight: 700;
+    margin: 1.6rem 0 0.4rem;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .subtitle {
+    font-style: italic;
+    color: var(--ink-soft);
+    margin: 0 0 2.2rem;
+    font-size: 1.05rem;
+  }
+  h2 {
+    font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy);
+    margin: 2.6rem 0 0.8rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  h2 .num { display: inline-block; min-width: 2rem; color: var(--ink-faint); }
+  p { margin: 0 0 1rem; max-width: 65ch; }
+  strong { font-weight: 700; }
+  .abstract {
+    background: var(--navy-soft);
+    border-left: 3px solid var(--navy);
+    padding: 1.2rem 1.5rem;
+    margin: 0 0 0.6rem;
+  }
+  .abstract p { margin: 0; font-size: 0.98rem; }
+  .abstract .lbl {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--navy); font-weight: 700; display: block; margin-bottom: 0.5rem;
+  }
+  sup a {
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+    font-size: 0.7em; color: var(--navy); text-decoration: none; font-weight: 600;
+  }
+  a { color: var(--navy); }
+  :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+  .tablewrap { overflow-x: auto; margin: 1.2rem 0; }
+  table {
+    border-collapse: collapse; width: 100%; font-size: 0.92rem;
+    font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  th {
+    text-align: left; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 700; padding: 0.5rem 1rem 0.5rem 0;
+    border-bottom: 2px solid var(--navy);
+  }
+  td {
+    padding: 0.65rem 1rem 0.65rem 0; border-bottom: 1px solid var(--rule);
+    vertical-align: top; color: var(--ink-soft);
+  }
+  td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  tr.total td { border-bottom: none; color: var(--navy); font-weight: 700; }
+
+  ol.works, ul.asks { margin: 0 0 1rem; padding-left: 1.3rem; max-width: 65ch; }
+  ol.works li, ul.asks li { margin-bottom: 0.55rem; color: var(--ink-soft); }
+  ol.works li strong, ul.asks li strong { color: var(--ink); }
+
+  .pull {
+    margin: 1.8rem 0;
+    padding: 0 0 0 1.5rem;
+    border-left: 3px solid var(--navy);
+    font-style: italic;
+    font-size: 1.12rem;
+    color: var(--ink);
+    max-width: 55ch;
+  }
+
+  .refs { font-size: 0.85rem; color: var(--ink-soft); }
+  .refs ol { padding-left: 1.3rem; margin: 0; }
+  .refs li { margin-bottom: 0.45rem; }
+  .refs a { word-break: break-all; }
+
+  .sig {
+    margin-top: 2.8rem; padding-top: 1.4rem; border-top: 1px solid var(--rule);
+    display: flex; flex-wrap: wrap; gap: 1rem 3rem;
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-size: 0.82rem; color: var(--ink-soft);
+  }
+  .sig .k { display: block; font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+
+  .printhint {
+    max-width: 47rem; margin: 1rem auto 0; text-align: center;
+    font-family: "Avenir Next", "Helvetica Neue", sans-serif;
+    font-size: 0.75rem; color: var(--ink-faint);
+  }
+  @media print {
+    body { background: #fff; padding: 0; font-size: 11.5pt; }
+    .doc { box-shadow: none; max-width: none; padding: 0.5in 0.7in; }
+    .printhint { display: none; }
+    h2 { break-after: avoid; }
+    .tablewrap, .abstract, .pull { break-inside: avoid; }
+    a { color: inherit; }
+  }
+</style>
+
+<div class="doc">
+  <header class="meta">
+    <span>Ref BM-2026-001</span>
+    <span>5 July 2026</span>
+    <span>Version 1.1</span>
+    <span class="status">Draft for circulation</span>
+  </header>
+
+  <h1>Objective Technical Scoring Infrastructure for Breaking</h1>
+  <p class="subtitle">A proposal and open call to the breaking community — prepared with reference to the Brisbane 2032 Olympic sport-programme decision.</p>
+
+  <div class="abstract">
+    <span class="lbl">Executive summary</span>
+    <p>Breaking will not appear at Los Angeles 2028, with judging credibility
+    the most-cited wound. Gymnastics, diving, and figure skating resolved the
+    same crisis through a published Code of Points and instrumentation.
+    This proposal sets out a two-layer scoring system for breaking — an
+    objective camera-based measurement layer and an openly versioned Code of
+    Points — a community-sourced, low-cost delivery model, and a six-year
+    programme of work timed to the International Olympic Committee's 2026
+    decision on the Brisbane 2032 sports programme and to breaking's
+    appearance at the Dakar 2026 Youth Olympic Games (12–13 November).</p>
+  </div>
+
+  <h2><span class="num">1.</span>Background and rationale</h2>
+  <p>Breaking debuted at Paris 2024 but was not selected among the additional
+  sports for Los Angeles 2028.<sup><a href="#r1" id="c1">[1]</a></sup> The
+  technical axis of the sport — revolution counts, airtime, freeze stillness,
+  footwork tempo against the music — consists of physical quantities that are
+  today scored by eye, live, without replay or instrumentation. Two qualified
+  judges can watch the same airflare and record different counts. This is
+  measurement noise imposed on a clean physical signal, and it is the
+  substance of the credibility critique.</p>
+  <p>The precedent is established, not novel: gymnastics, diving, and figure
+  skating each adopted a published difficulty table with defined execution
+  deductions, supported by instrumentation and replay. Breaking is the only
+  major scored acrobatic discipline without a Code of Points. This proposal
+  supplies one, together with its measuring instrument.</p>
+
+  <h2><span class="num">2.</span>The proposed system: two layers</h2>
+  <p><strong>Layer 1 — Measurement (objective).</strong> Computer-vision and
+  biomechanical analysis converting competition video into physical
+  quantities with stated uncertainty bounds: revolution count and angular
+  velocity, airtime and centre-of-mass apex, freeze hold duration and
+  stillness, footwork phase-lock against detected tempo. The layer carries a
+  reproducibility guarantee: identical input yields identical output, every
+  time. Processing is performed on-device; no athlete footage leaves the
+  capturing device without consent.</p>
+  <p><strong>Layer 2 — Code of Points (open standard).</strong> A published,
+  versioned rubric: per-move difficulty values and execution deductions
+  defined against measurable form criteria, applied identically to every
+  athlete and open to community audit and revision each cycle — the model
+  gymnastics has operated for five decades. Musicality, creativity, and
+  personality remain with human judges; the system supplies them clean
+  technical numbers and claims no authority over artistry.</p>
+  <p class="pull">The system is proposed as a judge-assist instrument —
+  replay and technical measurement in support of human judges — not as their
+  replacement.</p>
+
+  <h2><span class="num">3.</span>Situation as of 5 July 2026 (verified)</h2>
+  <p>The following facts were checked against primary and press sources on
+  5 July 2026; references are listed in Section 9.</p>
+  <ol class="works">
+    <li>The IOC will determine the <strong>full Brisbane 2032 sports
+    programme as a single package at an IOC Session in 2026</strong>; the
+    decision is pending.<sup><a href="#r2">[2]</a></sup></li>
+    <li>The WDSF, with DanceSport Australia, submitted a <strong>formal
+    expression of interest for breaking's inclusion at Brisbane 2032 in
+    June 2025</strong>.<sup><a href="#r1">[1]</a></sup></li>
+    <li>IOC President Kirsty Coventry has indicated the Brisbane programme
+    <strong>will be smaller than Los Angeles 2028's record 36 sports</strong>,
+    with a discipline-level review process — every candidate sport must argue
+    its case.<sup><a href="#r3">[3]</a></sup></li>
+    <li>Breaking competes at the <strong>Dakar 2026 Youth Olympic Games on
+    12–13 November 2026</strong>, convening WDSF officials, judges, and
+    broadcast partners.<sup><a href="#r4">[4]</a></sup></li>
+  </ol>
+
+  <h2><span class="num">4.</span>Programme of work, 2026–2032</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Period</th><th>Phase</th><th>Deliverable</th></tr></thead>
+      <tbody>
+        <tr><td>Jul–Oct 2026</td><td>Build (13 weeks)</td>
+          <td>Code of Points v0; measurement prototype validated against
+          hand-labelled 240 fps footage with published error bars (a
+          four-week feasibility gate on inverted-pose tracking); broadcast
+          overlay demonstration; one full battle scored end-to-end with a
+          reproducible audit trail.</td></tr>
+        <tr><td>Oct–Nov 2026</td><td>Presentation</td>
+          <td>Pitch package before WDSF and event partners, timed to the
+          Dakar Youth Olympic breaking competition (12–13 November).</td></tr>
+        <tr><td>2027</td><td>Field validation</td>
+          <td>Shadow-scoring at sanctioned events; open publication of
+          engine-versus-judge agreement statistics; breaking-specific pose
+          model trained on community footage.</td></tr>
+        <tr><td>2028–2029</td><td>Institutional adoption</td>
+          <td>Judge-assist pilots at WDSF championships; Code of Points v2.
+          Should breaking miss the 2026 programme decision, this evidence
+          supports any later additional-sports window.</td></tr>
+        <tr><td>2030–2031</td><td>Certification</td>
+          <td>Rubric and model versions frozen for the Olympic cycle; judge
+          training; broadcast integration; test-event deployment.</td></tr>
+        <tr><td>2032</td><td>Brisbane</td>
+          <td>Broadcast replay overlay and, subject to federation adoption,
+          official technical-scoring instrumentation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="num">5.</span>Delivery model: a community-sourced build</h2>
+  <p>The programme is deliberately structured as a low-cost communal effort.
+  The capture instrument is the smartphone already in every practitioner's
+  pocket (240 fps slow-motion is native to current handsets); the ground
+  truth is the community's own expertise; the standard is authored in the
+  open. Five workstreams:</p>
+  <ol class="works">
+    <li><strong>Capture.</strong> Practitioners film sessions and jams at
+    240 fps under a consent-first protocol; processing remains on-device.</li>
+    <li><strong>Annotation.</strong> Community labelling sessions produce
+    ground truth — hand-counted revolutions, marked holds and contacts —
+    against which the models are scored. Breakers are the most qualified
+    annotators of their own discipline.</li>
+    <li><strong>Rubric authorship.</strong> Respected practitioners, judges,
+    and organisers author difficulty tables and deduction criteria as
+    versioned public documents, amendable through open proposal and
+    review.</li>
+    <li><strong>Engineering.</strong> A small core team (Swift / Core ML,
+    on-device) with openly tracked issues for pose tracking, biomechanics,
+    and overlay rendering.</li>
+    <li><strong>Event pilots.</strong> Local organisers run the overlay
+    alongside their judges, turning ordinary jams into test events and
+    generating the agreement statistics of Section 4.</li>
+  </ol>
+
+  <h2><span class="num">6.</span>Budget</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Item</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Capture equipment</td><td>Nil — community smartphones (240 fps native); optionally one or two action cameras.</td></tr>
+        <tr><td>Annotation</td><td>Volunteer community sessions.</td></tr>
+        <tr><td>Compute</td><td>Nil — all processing on-device; no cloud services.</td></tr>
+        <tr><td>Development hardware &amp; distribution</td><td>One development Mac; TestFlight distribution. Under USD 1,000 total.</td></tr>
+        <tr class="total"><td>Total to pitch-ready demonstration</td><td>Under USD 1,000 plus volunteer time.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="num">7.</span>Principal risks</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>Pose estimation fails on inverted, fast-rotating bodies</td>
+          <td>Front-loaded four-week feasibility gate; 240 fps capture;
+          temporal models; breaking-specific fine-tuned model. A failed gate
+          still yields the Code of Points as a standalone governance
+          document.</td></tr>
+        <tr><td>Breaking omitted from the Brisbane 2032 programme</td>
+          <td>The system's value is Olympic-independent: annual professional
+          circuits and WDSF championships operate regardless, and the
+          evidence base supports any later inclusion window.</td></tr>
+        <tr><td>Institutional resistance to instrumentation</td>
+          <td>Judge-assist posture throughout; open, auditable rubric;
+          uncertainty bounds published from the first result.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="num">8.</span>Requested actions</h2>
+  <p>This document is an open call. Community members and organisations are
+  invited to contribute any one of the following:</p>
+  <ul class="asks">
+    <li><strong>Footage</strong> — 240 fps slow-motion capture of power moves,
+    freezes, and footwork, under the consent protocol.</li>
+    <li><strong>Annotation time</strong> — participation in labelling
+    sessions.</li>
+    <li><strong>Rubric review</strong> — argued positions on difficulty
+    values and deduction criteria in the open standard.</li>
+    <li><strong>A pilot event</strong> — one competition willing to operate
+    the overlay alongside its judging panel.</li>
+  </ul>
+  <p>The build window preceding the Dakar Youth Olympic breaking competition
+  is thirteen weeks. The six-year runway to Brisbane is real; it is
+  established, or forfeited, in the second half of 2026.</p>
+
+  <h2 id="refs"><span class="num">9.</span>References</h2>
+  <div class="refs">
+    <ol>
+      <li id="r1">Forbes, “Breaking's Australian Redemption: The Road to
+      Brisbane 2032 Olympics,” 12 Oct 2025.
+      <a href="https://www.forbes.com/sites/jasonpu/2025/10/12/breakings-australian-redemption-the-road-to-brisbane-2032-olympics/">forbes.com</a></li>
+      <li id="r2">International Olympic Committee, “Brisbane 2032 initial
+      sports programme to be decided next year.”
+      <a href="https://www.olympics.com/ioc/news/brisbane-2032-initial-sports-programme-to-be-decided-next-year">olympics.com</a></li>
+      <li id="r3">NBC Sports, “IOC president Kirsty Coventry says sports cut
+      from 2032 Brisbane Games could return in future,” 27 May 2026.
+      <a href="https://www.nbcsports.com/olympics/news/ioc-president-kirsty-coventry-says-sports-cut-from-2032-brisbane-games-could-return-in-future">nbcsports.com</a></li>
+      <li id="r4">World DanceSport Federation, “Breaking at Youth Olympic
+      Games Dakar 2026 — Key Info.”
+      <a href="https://www.worlddancesport.org/News/breaking-yog-dakar-2026-info-3574">worlddancesport.org</a></li>
+      <li id="r5">Olympics.com, “Dakar 2026: key dates, venues and FAQ”
+      (Games dates 31 Oct – 13 Nov 2026).
+      <a href="https://www.olympics.com/en/news/dakar-2026-key-dates-venues-mascot-faq-youth-olympic-games-edition-africa">olympics.com</a></li>
+    </ol>
+  </div>
+
+  <div class="sig">
+    <div><span class="k">Prepared</span>5 July 2026</div>
+    <div><span class="k">Facts verified</span>5 July 2026 · sources §9</div>
+    <div><span class="k">Status</span>Draft for community circulation</div>
+  </div>
+</div>
+
+<p class="printhint">To produce the PDF: File → Print → Save as PDF. A print layout is built in.</p>
