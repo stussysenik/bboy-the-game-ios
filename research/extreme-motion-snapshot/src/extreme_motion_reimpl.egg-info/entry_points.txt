@@ -1,0 +1,2 @@
+[console_scripts]
+extreme-motion-reimpl = extreme_motion_reimpl.cli:main
