@@ -1,0 +1,64 @@
+/* breaking-lab design system — tokens + a few component classes.
+   Energetic street palette, but disciplined: two accents, used sparingly. */
+
+:root {
+  /* color */
+  --bl-bg:        #0e0e10;
+  --bl-surface:   #17171b;
+  --bl-surface-2: #202028;
+  --bl-line:      #2c2c36;
+  --bl-text:      #ececec;
+  --bl-muted:     #9a9aa6;
+  --bl-accent:    #e6ff4d; /* electric lime — primary */
+  --bl-accent-2:  #ff5c38; /* burnt orange — secondary */
+
+  /* type */
+  --bl-font: ui-sans-serif, system-ui, -apple-system, "Inter", sans-serif;
+  --bl-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+  --bl-step--1: clamp(0.78rem, 0.75rem + 0.2vw, 0.85rem);
+  --bl-step-0:  clamp(0.95rem, 0.9rem + 0.3vw, 1.05rem);
+  --bl-step-1:  clamp(1.3rem, 1.1rem + 1vw, 1.7rem);
+  --bl-step-2:  clamp(2rem, 1.5rem + 2.5vw, 3.2rem);
+
+  /* space + shape */
+  --bl-space:  1rem;
+  --bl-radius: 14px;
+  --bl-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 30px rgba(0,0,0,0.45);
+}
+
+.bl-hero {
+  font-family: var(--bl-font);
+  padding: calc(var(--bl-space) * 1.5);
+  border-radius: var(--bl-radius);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(230,255,77,0.10), transparent 55%),
+    var(--bl-surface);
+  border: 1px solid var(--bl-line);
+  box-shadow: var(--bl-shadow);
+}
+.bl-hero h1 {
+  font-size: var(--bl-step-2);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.35em;
+}
+.bl-hero h1 .bl-mark { color: var(--bl-accent); }
+.bl-hero p { color: var(--bl-muted); font-size: var(--bl-step-0); margin: 0; }
+
+.bl-stat-row { display: flex; gap: var(--bl-space); flex-wrap: wrap; margin-top: var(--bl-space); }
+.bl-stat {
+  flex: 1 1 140px;
+  padding: calc(var(--bl-space) * 0.85);
+  border-radius: calc(var(--bl-radius) - 4px);
+  background: var(--bl-surface-2);
+  border: 1px solid var(--bl-line);
+}
+.bl-stat .bl-num { font-family: var(--bl-mono); font-size: var(--bl-step-1); color: var(--bl-accent); }
+.bl-stat .bl-lbl { font-size: var(--bl-step--1); color: var(--bl-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+.bl-pill {
+  display: inline-block; padding: 0.2em 0.7em; border-radius: 999px;
+  font-family: var(--bl-mono); font-size: var(--bl-step--1);
+  background: rgba(255,92,56,0.14); color: var(--bl-accent-2);
+  border: 1px solid rgba(255,92,56,0.3);
+}

@@ -1,0 +1,30 @@
+# --- environments ---
+.venv/
+__pycache__/
+*.pyc
+.uv/
+
+# --- data that must NOT live in git (regenerable / too big) ---
+# Raw BRACE videos: several GB, fetched on demand via yt-dlp.
+data/videos/
+*.mp4
+*.m4a
+# Extracted frames.
+data/frames/
+# Model checkpoints: small -> commit explicitly; big -> push to HF/R2.
+checkpoints/
+*.ckpt
+*.pt
+*.safetensors
+
+# Derived GA/HUD feature caches: regenerable from keypoints -> not in git.
+data/features/*.parquet
+
+# --- KEEP in git (the whole point — data rides with the repo) ---
+# data/keypoints/*.parquet     <- intentionally tracked, do not ignore
+# data/experiments/runs.jsonl  <- the iteration loop; intentionally tracked
+
+# --- marimo / editor noise ---
+.marimo.toml
+__marimo__/
+.DS_Store
