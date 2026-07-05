@@ -38,3 +38,13 @@ surfaces or feeders of that engine.
 5. **Target: prototype + pitch for Red Bull BC One and WDSF.**
 6. **Stack: Swift-native on Apple.** Nim is dropped (no load-bearing role);
    Ghidra stays, scoped to the private research lab.
+
+## Prior art
+
+Your git history reflects months of work across ~15 repos. Consolidated here — see [docs/PRIOR-ART.md](docs/PRIOR-ART.md). Highlights now living in `research/`:
+
+- **`research/edge/`** — EDGE, your deterministic biomechanical scoring engine (the closest thing to the real product; port this to Swift).
+- **`research/breaking-lab/`** — BRACE dataset pipeline (Phase 1 ground truth).
+- **`research/extreme-motion-snapshot/`** — model ladder (CoTracker3/MotionBERT/SAM3D/GVHMR) + musicality POC.
+
+`breakdex-flutter` (21 GB, the training-app surface) stays a separate referenced repo.
